@@ -1,8 +1,10 @@
 
 {
-  "name": "electron-demo",
-  "private": true,
+  "name": "stackai",
   "version": "1.0.0",
+  "description": "A customizable desktop AI chatbot powered by Google Gemini.",
+  "author":"Jayaprakash P",
+  "license": "MIT",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {

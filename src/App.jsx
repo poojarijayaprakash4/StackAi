@@ -9,7 +9,7 @@ function App() {
     // STATE
     // ------------------------------------
 
-    const [theme, setTheme] = useState("light");
+    const [theme, setTheme] = useState(null);
 
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState("");
@@ -232,17 +232,23 @@ function App() {
     // ------------------------------------
 
     if (checkingApiKey) {
-        return (
-            <div
-                style={{
-                    ...styles,
-                    justifyContent: "center",
-                    alignItems: "center"
-                }}
-            >
-                <p>Loading...</p>
-            </div>
-        );
+        return null;
+        // (
+        //     <div
+        //         style={{
+        //             width: "100%",
+        //             height: "100vh",
+        //             display: "flex",
+        //             justifyContent: "center",
+        //             alignItems: "center",
+        //             background: "#171717",
+        //             color: "#ffffff",
+        //             fontFamily: "Arial, sans-serif"
+        //         }}
+        //     >
+        //         <p>Loading...</p>
+        //     </div>
+        // );
     }
 
     // ------------------------------------
@@ -252,6 +258,7 @@ function App() {
     if (!apiKeyExists) {
         return (
             <div
+                className={dark ? "app dark" : "app light"}
                 style={{
                     ...styles,
                     justifyContent: "center",

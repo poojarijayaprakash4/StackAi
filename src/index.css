@@ -15,6 +15,7 @@ body,
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background: transparent;
 }
 
 body {
@@ -41,6 +42,7 @@ button {
     width: 100%;
     height: 100vh;
     overflow: hidden;
+    transition: background 0.25s, color 0.25s;
 }
 
 .chat-main {
@@ -798,7 +800,6 @@ button {
     }
 }
 
-
 /* ========================================
    22. API KEY CONFIGURATION
 ======================================== */
@@ -812,22 +813,20 @@ button {
     background: #ffffff;
     color: #222222;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-}
-
-.dark .api-key-card {
-    background: #252525;
-    color: #ffffff;
-    border-color: #444444;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .api-key-card h2 {
     margin-top: 0;
+    color: #222222;
 }
 
 .api-key-card p {
     color: #888888;
     font-size: 14px;
 }
+
+/* API KEY INPUT */
 
 .api-key-input {
     width: 100%;
@@ -836,8 +835,21 @@ button {
     border: 1px solid #cccccc;
     border-radius: 9px;
     outline: none;
+    background: #ffffff;
+    color: #222222;
     font-size: 14px;
+    transition: border-color 0.2s, background 0.2s;
 }
+
+.api-key-input:focus {
+    border-color: #2563eb;
+}
+
+.api-key-input::placeholder {
+    color: #999999;
+}
+
+/* SAVE BUTTON */
 
 .api-key-button {
     width: 100%;
@@ -850,13 +862,52 @@ button {
     font-weight: 600;
 }
 
+.api-key-button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
 .api-key-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
+/* ERROR */
+
 .error-message {
     color: #ef4444 !important;
+}
+
+/* ========================================
+   DARK MODE
+======================================== */
+
+.dark .api-key-card {
+    background: #252525;
+    color: #ffffff;
+    border-color: #444444;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dark .api-key-card h2 {
+    color: #f9fafb;
+}
+
+.dark .api-key-card p {
+    color: #a1a1aa;
+}
+
+.dark .api-key-input {
+    background: #1a1a1a;
+    color: #ffffff;
+    border-color: #444444;
+}
+
+.dark .api-key-input:focus {
+    border-color: #60a5fa;
+}
+
+.dark .api-key-input::placeholder {
+    color: #777777;
 }
 
 

@@ -132,7 +132,10 @@ function createWindow() {
         height: 700,
         opacity: settings.opacity,
         // skipTaskbar: true,
-
+        backgroundColor:
+            settings.theme === "dark"
+                ? "#171717"
+                : "#ffffff",
         webPreferences: {
             preload: path.join(__dirname, "preload.cjs"),
             contextIsolation: true,
@@ -140,10 +143,12 @@ function createWindow() {
         }
     });
     mainWindow.setContentProtection(true); // Prevent supported screen capture APIs from capturing this window
-    // mainWindow.loadURL("http://localhost:5173");
+    
     loadApp(mainWindow);
 
-    mainWindow.webContents.openDevTools();
+    if(isDev){
+        mainWindow.webContents.openDevTools();
+    }
 
     mainWindow.webContents.on("did-fail-load", (event, code, description) => {
         console.error("Failed to load React:", code, description);
@@ -172,7 +177,10 @@ function createPopup() {
         height: 300,
         opacity: settings.opacity,
         // skipTaskbar: true,
-
+        backgroundColor:
+            settings.theme === "dark"
+                ? "#171717"
+                : "#ffffff",
         webPreferences: {
             preload: path.join(__dirname, "preload.cjs"),
             contextIsolation: true,
@@ -181,14 +189,31 @@ function createPopup() {
     });
 
     popupWindow.setContentProtection(true); // Protect popup from supported screen capture APIs
-    // popupWindow.loadURL("http://localhost:5173?popup=true");
+
     loadApp(popupWindow, "?popup=true");
 
     popupWindow.on("closed", () => {
         popupWindow = null;
     });
 }
+// ------------------------------------
+// TOGGLE MAIN WINDOW VISIBILITY
+// ------------------------------------
 
+function toggleWindowVisibility() {
+
+    if (!mainWindow || mainWindow.isDestroyed()) {
+        createWindow();
+        return;
+    }
+
+    if (mainWindow.isVisible()) {
+        mainWindow.hide();
+    } else {
+        mainWindow.show();
+        mainWindow.focus();
+    }
+}
 // ------------------------------------
 // CLOSE WINDOW
 // ------------------------------------
@@ -411,6 +436,7 @@ app.whenReady().then(() => {
     const shortcuts = [
         ["Alt+C", createPopup],
         ["Alt+X", closeWindow],
+        ["Alt+V", toggleWindowVisibility], // NEW
         ["Alt+Up", increaseOpacity],
         ["Alt+Down", decreaseOpacity],
         ["Alt+T", toggleTheme]
