@@ -322,13 +322,13 @@ git --version
 ### 1. Clone the Repository
 
 ```bash
-git clone <https://github.com/poojarijayaprakash4/StackAi.git>
+git clone https://github.com/poojarijayaprakash4/StackAi.git
 ```
 
 Navigate into the project directory:
 
 ```bash
-cd StackAI
+cd StackAi
 ```
 
 ### 2. Install Dependencies
