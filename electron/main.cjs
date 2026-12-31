@@ -1,31 +1,36 @@
+
 const {
     app,
     BrowserWindow,
     globalShortcut,
-    ipcMain
+    ipcMain,
+    safeStorage
 } = require("electron");
 
 const path = require("path");
 const fs = require("fs");
 
+const { generateResponse } = require("./services/geminiService.cjs");
+
+// ------------------------------------
+// GLOBAL VARIABLES
+// ------------------------------------
+
 let mainWindow;
 let popupWindow;
 
-// ------------------------------------
-// SETTINGS MANAGEMENT
-// ------------------------------------
-
-const settingsPath = path.join(
-    app.getPath("userData"),
-    "settings.json"
-);
+let settingsPath;
+let geminiKeyPath;
 
 let settings = {
     opacity: 1,
     theme: "light"
 };
 
-// Load previous settings
+// ------------------------------------
+// SETTINGS MANAGEMENT
+// ------------------------------------
+
 function loadSettings() {
     try {
         if (fs.existsSync(settingsPath)) {
@@ -46,7 +51,6 @@ function loadSettings() {
     }
 }
 
-// Save current settings
 function saveSettings() {
     try {
         fs.writeFileSync(
@@ -59,10 +63,59 @@ function saveSettings() {
 }
 
 // ------------------------------------
+// GEMINI API KEY MANAGEMENT
+// ------------------------------------
+
+function saveGeminiKey(apiKey) {
+
+    if (typeof apiKey !== "string" || !apiKey.trim()) {
+        throw new Error("Please provide a valid Gemini API key.");
+    }
+
+    if (!safeStorage.isEncryptionAvailable()) {
+        throw new Error("Secure storage is unavailable on this device.");
+    }
+
+    const encryptedKey = safeStorage.encryptString(apiKey.trim());
+
+    fs.writeFileSync(geminiKeyPath, encryptedKey);
+
+    return true;
+}
+
+function getGeminiKey() {
+
+    if (!fs.existsSync(geminiKeyPath)) {
+        throw new Error("Please configure your Gemini API key first.");
+    }
+
+    if (!safeStorage.isEncryptionAvailable()) {
+        throw new Error("Secure storage is unavailable.");
+    }
+
+    const encryptedKey = fs.readFileSync(geminiKeyPath);
+
+    const decryptedKey = safeStorage.decryptString(encryptedKey);
+
+    if (typeof decryptedKey !== "string" || !decryptedKey.trim()) {
+        throw new Error("Stored Gemini API key is invalid.");
+    }
+
+    return decryptedKey.trim();
+}
+
+function hasGeminiKey() {
+    return Boolean(
+        geminiKeyPath && fs.existsSync(geminiKeyPath)
+    );
+}
+
+// ------------------------------------
 // WINDOW MANAGEMENT
 // ------------------------------------
 
 function createWindow() {
+
     mainWindow = new BrowserWindow({
         width: 1000,
         height: 700,
@@ -78,16 +131,18 @@ function createWindow() {
 
     mainWindow.loadURL("http://localhost:5173");
 
-    // Hide main window instead of quitting
     mainWindow.on("close", (event) => {
         event.preventDefault();
         mainWindow.hide();
     });
 }
 
-// Create or show popup
+// ------------------------------------
+// POPUP WINDOW
+// ------------------------------------
+
 function createPopup() {
-    // Reuse existing popup if it is still alive
+
     if (popupWindow && !popupWindow.isDestroyed()) {
         popupWindow.show();
         popupWindow.focus();
@@ -109,35 +164,38 @@ function createPopup() {
 
     popupWindow.loadURL("http://localhost:5173?popup=true");
 
-    // Clear reference after popup is destroyed
     popupWindow.on("closed", () => {
         popupWindow = null;
     });
 }
 
-// Close the currently active window
+// ------------------------------------
+// CLOSE WINDOW
+// ------------------------------------
+
 function closeWindow() {
+
     const focusedWindow = BrowserWindow.getFocusedWindow();
 
-    // Close popup if it is focused
     if (focusedWindow === popupWindow) {
         popupWindow.close();
         return;
     }
 
-    // Hide main window if it is focused
     if (focusedWindow === mainWindow) {
         mainWindow.hide();
         return;
     }
 
-    // Fallback: close visible popup if no window is focused
-    if (popupWindow && !popupWindow.isDestroyed() && popupWindow.isVisible()) {
+    if (
+        popupWindow &&
+        !popupWindow.isDestroyed() &&
+        popupWindow.isVisible()
+    ) {
         popupWindow.close();
         return;
     }
 
-    // Otherwise hide main window
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.hide();
     }
@@ -148,10 +206,13 @@ function closeWindow() {
 // ------------------------------------
 
 function updateOpacity(value) {
+
     settings.opacity = Math.max(0.3, Math.min(1, value));
 
     BrowserWindow.getAllWindows().forEach((win) => {
-        win.setOpacity(settings.opacity);
+        if (!win.isDestroyed()) {
+            win.setOpacity(settings.opacity);
+        }
     });
 
     saveSettings();
@@ -170,25 +231,25 @@ function decreaseOpacity() {
 // ------------------------------------
 
 function toggleTheme() {
-    // Change the theme
+
     settings.theme =
         settings.theme === "light" ? "dark" : "light";
 
     console.log("Current theme:", settings.theme);
 
-    // Save the updated theme
     saveSettings();
 
-    // Send the actual theme to every open window
     BrowserWindow.getAllWindows().forEach((win) => {
+
         if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
             win.webContents.send("toggle-theme", settings.theme);
         }
+
     });
 }
 
 // ------------------------------------
-// IPC COMMUNICATION
+// IPC: SETTINGS
 // ------------------------------------
 
 ipcMain.handle("get-settings", () => {
@@ -196,15 +257,137 @@ ipcMain.handle("get-settings", () => {
 });
 
 // ------------------------------------
+// IPC: SAVE GEMINI API KEY
+// ------------------------------------
+
+ipcMain.handle("save-gemini-key", (event, apiKey) => {
+
+    try {
+
+        saveGeminiKey(apiKey);
+
+        return {
+            success: true,
+            message: "Gemini API key saved successfully."
+        };
+
+    } catch (error) {
+
+        console.error("API key saving failed:", error);
+
+        return {
+            success: false,
+            message: error.message
+        };
+    }
+});
+
+// ------------------------------------
+// IPC: CHECK GEMINI API KEY
+// ------------------------------------
+
+ipcMain.handle("has-gemini-key", () => {
+    return hasGeminiKey();
+});
+
+// ------------------------------------
+// IPC: SEND MESSAGE TO GEMINI
+// ------------------------------------
+
+ipcMain.handle("send-message", async (event, payload) => {
+
+    try {
+
+        const { message, history = [] } = payload || {};
+
+        // Validate user message
+        if (typeof message !== "string" || !message.trim()) {
+            throw new Error("Message cannot be empty.");
+        }
+
+        if (message.length > 20000) {
+            throw new Error("Message is too long.");
+        }
+
+        // Validate conversation history
+        if (!Array.isArray(history) || history.length > 40) {
+            throw new Error("Invalid conversation history.");
+        }
+
+        const validHistory = history.map((item) => {
+
+            if (
+                !item ||
+                !["user", "assistant"].includes(item.role) ||
+                typeof item.content !== "string" ||
+                item.content.length > 20000
+            ) {
+                throw new Error("Invalid conversation message.");
+            }
+
+            return {
+                role: item.role,
+                content: item.content
+            };
+        });
+
+        // Retrieve decrypted API key
+        const apiKey = getGeminiKey();
+
+        // Verify key type before calling Gemini
+        if (typeof apiKey !== "string") {
+            throw new Error("Gemini API key must be a string.");
+        }
+
+        // Generate Gemini response
+        const response = await generateResponse(
+            apiKey,
+            message.trim(),
+            validHistory
+        );
+
+        return {
+            success: true,
+            response
+        };
+
+    } catch (error) {
+
+        console.error("Gemini request failed:", error);
+
+        return {
+            success: false,
+            message: error.message || "Something went wrong."
+        };
+    }
+});
+
+// ------------------------------------
 // APPLICATION STARTUP
 // ------------------------------------
 
 app.whenReady().then(() => {
+
+    // Initialize application storage paths
+    const userDataPath = app.getPath("userData");
+
+    settingsPath = path.join(
+        userDataPath,
+        "settings.json"
+    );
+
+    geminiKeyPath = path.join(
+        userDataPath,
+        "gemini-key.enc"
+    );
+
+    // Load previous settings
     loadSettings();
 
+    // Create main application window
     createWindow();
 
-    // Register global shortcuts
+    // Register global keyboard shortcuts
     const shortcuts = [
         ["Alt+C", createPopup],
         ["Alt+X", closeWindow],
@@ -214,12 +397,18 @@ app.whenReady().then(() => {
     ];
 
     shortcuts.forEach(([key, callback]) => {
-        const registered = globalShortcut.register(key, callback);
+
+        const registered = globalShortcut.register(
+            key,
+            callback
+        );
 
         console.log(
             `${key}: ${registered ? "Registered" : "Failed"}`
         );
+
     });
+
 });
 
 // ------------------------------------
