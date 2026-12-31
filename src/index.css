@@ -1,111 +1,921 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* ========================================
+   1. GLOBAL STYLES
+======================================== */
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+* {
+    box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
 }
 
 body {
-  margin: 0;
+    font-family: Arial, sans-serif;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+button,
+textarea,
+input {
+    font-family: inherit;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+button {
+    -webkit-tap-highlight-color: transparent;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+
+/* ========================================
+   2. APP LAYOUT
+======================================== */
+
+.app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
+
+.chat-main {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 30px 25px 160px;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* Scrollbar */
+
+.chat-main::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-main::-webkit-scrollbar-thumb {
+    background: #9995;
+    border-radius: 10px;
+}
+
+
+/* ========================================
+   3. WELCOME SCREEN
+======================================== */
+
+.welcome-screen {
+    min-height: 55vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.welcome-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 18px;
+    background: #2563eb;
+    color: white;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.welcome-screen h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.welcome-screen p {
+    font-size: 14px;
+    color: #888;
+    margin: 0;
+}
+
+
+/* ========================================
+   4. CHAT MESSAGE LAYOUT
+======================================== */
+
+.chat-message {
+    display: flex;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.user-message {
+    justify-content: flex-end;
+}
+
+.assistant-message {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.user-bubble {
+    max-width: min(75%, 850px);
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.assistant-bubble {
+    width: 100%;
+    max-width: 100%;
+}
+
+.assistant-bubble.light {
+    background: #f3f4f6;
+    color: #222222;
+}
+
+.assistant-bubble.dark {
+    background: #2d2d2d;
+    color: #e5e7eb;
+}
+
+/* .message-header {
+    margin-bottom: 9px;
+    font-size: 13px;
+} */
+
+.message-content {
+    min-width: 0;
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.user-text {
+    white-space: pre-wrap;
+}
+
+
+/* ========================================
+   5. MARKDOWN COMMON STYLES
+======================================== */
+
+.markdown-content {
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+    margin: 18px 0 10px;
+    line-height: 1.4;
+}
+
+.markdown-content p {
+    margin: 10px 0;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+    padding-left: 24px;
+    margin: 10px 0;
+}
+
+.markdown-content li {
+    margin-bottom: 5px;
+}
+
+.markdown-content blockquote {
+    border-left: 3px solid #3b82f6;
+    padding-left: 12px;
+    margin: 12px 0;
+}
+
+.markdown-content a {
+    text-decoration: underline;
+}
+
+.markdown-content strong {
+    font-weight: 700;
+}
+
+.markdown-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    display: block;
+    overflow-x: auto;
+}
+
+.markdown-content th,
+.markdown-content td {
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.markdown-content hr {
+    border: none;
+    border-top: 1px solid #9995;
+    margin: 18px 0;
+}
+
+
+/* ========================================
+   6. CODE BLOCK COMMON STYLES
+======================================== */
+
+.code-block {
+    width: 100%;
+    max-width: 100%;
+    margin: 14px 0;
+    border: 1px solid;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+}
+
+.code-language {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+}
+
+.copy-button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.code-block pre {
+    max-width: 100%;
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    white-space: pre;
+    tab-size: 4;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.code-block pre code {
+    font-family: inherit;
+    background: transparent;
+}
+
+
+/* ========================================
+   7. LIGHT THEME - MARKDOWN
+======================================== */
+
+.assistant-bubble.light .markdown-content {
+    color: #222222;
+}
+
+.assistant-bubble.light .markdown-content h1,
+.assistant-bubble.light .markdown-content h2,
+.assistant-bubble.light .markdown-content h3 {
+    color: #111827;
+}
+
+.assistant-bubble.light .markdown-content blockquote {
+    color: #666666;
+}
+
+.assistant-bubble.light .markdown-content a {
+    color: #2563eb;
+}
+
+.assistant-bubble.light .markdown-content :not(pre) > code {
+    background: #e5e7eb;
+    color: #dc2626;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   8. LIGHT THEME - CODE BLOCK
+======================================== */
+
+.assistant-bubble.light .code-block {
+    background: #ffffff;
+    border-color: #d1d5db;
+}
+
+.assistant-bubble.light .code-header {
+    background: #f3f4f6;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.assistant-bubble.light .code-language {
+    color: #475569;
+}
+
+.assistant-bubble.light .copy-button {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.assistant-bubble.light .copy-button:hover {
+    background: #e5e7eb;
+}
+
+.assistant-bubble.light .code-block pre {
+    background: #ffffff;
+    color: #24292f;
+}
+
+
+/* ========================================
+   9. LIGHT THEME - SYNTAX HIGHLIGHTING
+======================================== */
+
+.assistant-bubble.light .hljs-comment,
+.assistant-bubble.light .hljs-quote {
+    color: #6a737d;
+    font-style: italic;
+}
+
+.assistant-bubble.light .hljs-keyword,
+.assistant-bubble.light .hljs-selector-tag {
+    color: #d73a49;
+}
+
+.assistant-bubble.light .hljs-string {
+    color: #22863a;
+}
+
+.assistant-bubble.light .hljs-number,
+.assistant-bubble.light .hljs-literal {
+    color: #005cc5;
+}
+
+.assistant-bubble.light .hljs-title,
+.assistant-bubble.light .hljs-function {
+    color: #6f42c1;
+}
+
+.assistant-bubble.light .hljs-type,
+.assistant-bubble.light .hljs-built_in {
+    color: #e36209;
+}
+
+.assistant-bubble.light .hljs-attr {
+    color: #005cc5;
+}
+
+.assistant-bubble.light .hljs-variable,
+.assistant-bubble.light .hljs-params {
+    color: #24292f;
+}
+
+
+/* ========================================
+   10. LIGHT THEME - TABLES
+======================================== */
+
+.assistant-bubble.light .markdown-content th,
+.assistant-bubble.light .markdown-content td {
+    border: 1px solid #d1d5db;
+}
+
+.assistant-bubble.light .markdown-content th {
+    background: #e5e7eb;
+}
+
+
+/* ========================================
+   11. DARK THEME - MARKDOWN
+======================================== */
+
+.assistant-bubble.dark .markdown-content {
+    color: #e5e7eb;
+}
+
+.assistant-bubble.dark .markdown-content h1,
+.assistant-bubble.dark .markdown-content h2,
+.assistant-bubble.dark .markdown-content h3 {
+    color: #f9fafb;
+}
+
+.assistant-bubble.dark .markdown-content blockquote {
+    color: #a1a1aa;
+    border-left-color: #60a5fa;
+}
+
+.assistant-bubble.dark .markdown-content a {
+    color: #60a5fa;
+}
+
+.assistant-bubble.dark .markdown-content :not(pre) > code {
+    background: #404040;
+    color: #fca5a5;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   12. DARK THEME - CODE BLOCK
+======================================== */
+
+.assistant-bubble.dark .code-block {
+    background: #111827;
+    border-color: #374151;
+}
+
+.assistant-bubble.dark .code-header {
+    background: #1f2937;
+    border-bottom: 1px solid #374151;
+}
+
+.assistant-bubble.dark .code-language {
+    color: #cbd5e1;
+}
+
+.assistant-bubble.dark .copy-button {
+    background: #374151;
+    color: #e5e7eb;
+    border-color: #4b5563;
+}
+
+.assistant-bubble.dark .copy-button:hover {
+    background: #4b5563;
+}
+
+.assistant-bubble.dark .code-block pre {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+
+/* ========================================
+   13. DARK THEME - SYNTAX HIGHLIGHTING
+======================================== */
+
+.assistant-bubble.dark .hljs-comment,
+.assistant-bubble.dark .hljs-quote {
+    color: #94a3b8;
+    font-style: italic;
+}
+
+.assistant-bubble.dark .hljs-keyword,
+.assistant-bubble.dark .hljs-selector-tag {
+    color: #f472b6;
+}
+
+.assistant-bubble.dark .hljs-string {
+    color: #86efac;
+}
+
+.assistant-bubble.dark .hljs-number,
+.assistant-bubble.dark .hljs-literal {
+    color: #c4b5fd;
+}
+
+.assistant-bubble.dark .hljs-title,
+.assistant-bubble.dark .hljs-function {
+    color: #67e8f9;
+}
+
+.assistant-bubble.dark .hljs-type,
+.assistant-bubble.dark .hljs-built_in {
+    color: #fbbf24;
+}
+
+.assistant-bubble.dark .hljs-variable,
+.assistant-bubble.dark .hljs-params {
+    color: #e5e7eb;
+}
+
+.assistant-bubble.dark .hljs-attr {
+    color: #93c5fd;
+}
+
+
+/* ========================================
+   14. DARK THEME - TABLES
+======================================== */
+
+.assistant-bubble.dark .markdown-content th,
+.assistant-bubble.dark .markdown-content td {
+    border: 1px solid #525252;
+}
+
+.assistant-bubble.dark .markdown-content th {
+    background: #404040;
+}
+
+
+/* ========================================
+   15. FLOATING COMPOSER
+======================================== */
+/* ========================================
+   15. FLOATING COMPOSER
+======================================== */
+
+.floating-composer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+
+    padding: 15px 20px 12px;
+
+    /* Remove background gradient */
+    background: transparent;
+
+    /* Remove shadow */
+    box-shadow: none;
+}
+
+.dark .floating-composer {
+    background: transparent;
+    box-shadow: none;
+}
+
+.composer {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px;
+    border-radius: 18px;
+
+    background: #ffffff;
+    border: 1px solid #dedede;
+
+    box-shadow: none;
+}
+
+.dark .composer {
+    background: #252525;
+    border-color: #444;
+    box-shadow: none;
+}
+
+
+/* ========================================
+   16. NEW CHAT BUTTON
+======================================== */
+
+.new-chat-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 12px 13px;
+    border: none;
+    border-radius: 12px;
+    background: #f0f0f0;
+    color: #333333;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.new-chat-button:hover:not(:disabled) {
+    background: #e2e2e2;
+}
+
+.new-chat-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dark .new-chat-button {
+    background: #383838;
+    color: #f5f5f5;
+}
+
+.dark .new-chat-button:hover:not(:disabled) {
+    background: #484848;
+}
+
+.new-chat-icon {
+    font-size: 21px;
+    line-height: 16px;
+}
+
+
+/* ========================================
+   17. CHAT INPUT
+======================================== */
+
+.composer-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-input-wrapper {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: none;
+}
+
+.chat-textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 130px;
+
+    resize: none;
+
+    padding: 12px 8px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #222222;
+    font-family: inherit;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.chat-textarea:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.dark .chat-textarea {
+    color: #ffffff;
+}
+
+.chat-textarea::placeholder {
+    color: #999999;
+}
+
+
+/* ========================================
+   18. SEND BUTTON
+======================================== */
+
+.send-button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 25px;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+    box-shadow: none;
+}
+
+.send-button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.send-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   19. COMPOSER DISCLAIMER
+======================================== */
+
+.composer-disclaimer {
+    margin: 9px 0 0;
+    text-align: center;
+    color: #999999;
+    font-size: 10px;
+}
+
+
+/* ========================================
+   20. ERROR MESSAGE
+======================================== */
+
+.chat-error {
+    max-width: 810px;
+    width: calc(100% - 40px);
+    margin: 0 auto 5px;
+    padding: 10px 14px;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.chat-error button {
+    border: none;
+    background: transparent;
+    color: inherit;
     font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+    cursor: pointer;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+
+/* ========================================
+   21. THINKING INDICATOR
+======================================== */
+
+.thinking-indicator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 15px 5px;
+    color: #888888;
+    font-size: 13px;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.thinking-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+    animation: thinking 1s infinite alternate;
+}
+
+@keyframes thinking {
+    from {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+
+/* ========================================
+   22. API KEY CONFIGURATION
+======================================== */
+
+.api-key-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 28px;
+    border: 1px solid #dddddd;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #222222;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.dark .api-key-card {
+    background: #252525;
+    color: #ffffff;
+    border-color: #444444;
+}
+
+.api-key-card h2 {
+    margin-top: 0;
+}
+
+.api-key-card p {
+    color: #888888;
+    font-size: 14px;
+}
+
+.api-key-input {
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0;
+    border: 1px solid #cccccc;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.api-key-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.api-key-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.error-message {
+    color: #ef4444 !important;
+}
+
+
+/* ========================================
+   23. RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 600px) {
+
+    .chat-main {
+        padding: 15px 12px 145px;
+    }
+
+    .user-bubble {
+        max-width: 90%;
+    }
+
+    .assistant-bubble {
+        width: 100%;
+    }
+
+    .message-content {
+        font-size: 13px;
+    }
+
+    .floating-composer {
+        padding: 10px;
+    }
+
+    .composer {
+        gap: 6px;
+        padding: 6px;
+        border-radius: 14px;
+    }
+
+    .new-chat-button {
+        padding: 10px;
+        font-size: 0;
+    }
+
+    .new-chat-icon {
+        font-size: 22px;
+    }
+
+    .chat-textarea {
+        font-size: 13px;
+        padding: 10px 4px;
+    }
+
+    .send-button {
+        width: 38px;
+        height: 38px;
+    }
+
+    .composer-disclaimer {
+        font-size: 9px;
+    }
+
+    .code-block pre {
+        font-size: 12px;
+    }
 }

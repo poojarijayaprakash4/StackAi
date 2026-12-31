@@ -30,7 +30,18 @@ let settings = {
 // ------------------------------------
 // SETTINGS MANAGEMENT
 // ------------------------------------
+const isDev = !app.isPackaged;
 
+function loadApp(window, url = "") {
+    if (isDev) {
+        window.loadURL(`http://localhost:5173${url}`);
+    } else {
+        window.loadFile(
+            path.join(__dirname, "../dist/index.html"),
+            { query: url === "?popup=true" ? { popup: "true" } : {} }
+        );
+    }
+}
 function loadSettings() {
     try {
         if (fs.existsSync(settingsPath)) {
@@ -120,7 +131,7 @@ function createWindow() {
         width: 1000,
         height: 700,
         opacity: settings.opacity,
-        skipTaskbar: true,
+        // skipTaskbar: true,
 
         webPreferences: {
             preload: path.join(__dirname, "preload.cjs"),
@@ -128,8 +139,15 @@ function createWindow() {
             nodeIntegration: false
         }
     });
+    mainWindow.setContentProtection(true); // Prevent supported screen capture APIs from capturing this window
+    // mainWindow.loadURL("http://localhost:5173");
+    loadApp(mainWindow);
 
-    mainWindow.loadURL("http://localhost:5173");
+    mainWindow.webContents.openDevTools();
+
+    mainWindow.webContents.on("did-fail-load", (event, code, description) => {
+        console.error("Failed to load React:", code, description);
+    });
 
     mainWindow.on("close", (event) => {
         event.preventDefault();
@@ -153,7 +171,7 @@ function createPopup() {
         width: 400,
         height: 300,
         opacity: settings.opacity,
-        skipTaskbar: true,
+        // skipTaskbar: true,
 
         webPreferences: {
             preload: path.join(__dirname, "preload.cjs"),
@@ -162,7 +180,9 @@ function createPopup() {
         }
     });
 
-    popupWindow.loadURL("http://localhost:5173?popup=true");
+    popupWindow.setContentProtection(true); // Protect popup from supported screen capture APIs
+    // popupWindow.loadURL("http://localhost:5173?popup=true");
+    loadApp(popupWindow, "?popup=true");
 
     popupWindow.on("closed", () => {
         popupWindow = null;
@@ -376,7 +396,7 @@ app.whenReady().then(() => {
         "settings.json"
     );
 
-    geminiKeyPath = path.join(
+    geminiKeyPath = path.join( // C:\Users\<YourWindowsUsername>\AppData\Roaming\<YourElectronAppName>\gemini-key.enc
         userDataPath,
         "gemini-key.enc"
     );

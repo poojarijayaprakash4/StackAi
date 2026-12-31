@@ -12,17 +12,14 @@ function App() {
     const [theme, setTheme] = useState("light");
 
     const [messages, setMessages] = useState([]);
-
     const [input, setInput] = useState("");
 
     const [loading, setLoading] = useState(false);
 
     const [checkingApiKey, setCheckingApiKey] = useState(true);
-
     const [savingApiKey, setSavingApiKey] = useState(false);
 
     const [apiKeyExists, setApiKeyExists] = useState(false);
-
     const [apiKey, setApiKey] = useState("");
 
     const [error, setError] = useState("");
@@ -53,12 +50,20 @@ function App() {
 
                 if (!mounted) return;
 
-                setTheme(settings.theme);
+                setTheme(
+                    ["light", "dark"].includes(settings?.theme)
+                        ? settings.theme
+                        : "light"
+                );
+
                 setApiKeyExists(exists);
 
             } catch (error) {
                 if (mounted) {
-                    setError(error.message || "Failed to initialize application.");
+                    setError(
+                        error.message ||
+                        "Failed to initialize application."
+                    );
                 }
 
             } finally {
@@ -118,7 +123,9 @@ function App() {
             setApiKey("");
 
         } catch (error) {
-            setError(error.message || "Failed to save API key.");
+            setError(
+                error.message || "Failed to save API key."
+            );
 
         } finally {
             setSavingApiKey(false);
@@ -141,7 +148,7 @@ function App() {
 
         setError("");
 
-        // Previous conversation history
+        // Get previous conversation history
         const history = messages.map((item) => ({
             role: item.role,
             content: item.content
@@ -179,7 +186,9 @@ function App() {
             ]);
 
         } catch (error) {
-            setError(error.message || "Failed to get Gemini response.");
+            setError(
+                error.message || "Failed to get Gemini response."
+            );
 
         } finally {
             setLoading(false);
@@ -199,21 +208,23 @@ function App() {
     }
 
     // ------------------------------------
-    // THEME STYLES
+    // THEME
     // ------------------------------------
 
     const dark = theme === "dark";
 
     const styles = {
-        background: dark ? "#1e1e1e" : "#ffffff",
-        color: dark ? "#ffffff" : "#222222",
-        minHeight: "100vh",
+        background: dark ? "#171717" : "#ffffff",
+        color: dark ? "#f5f5f5" : "#202124",
+        width: "100%",
+        height: "100vh",
         boxSizing: "border-box",
-        padding: "20px",
+        margin: 0,
         display: "flex",
         flexDirection: "column",
         fontFamily: "Arial, sans-serif",
-        transition: "background 0.3s, color 0.3s"
+        overflow: "hidden",
+        transition: "background 0.25s, color 0.25s"
     };
 
     // ------------------------------------
@@ -222,12 +233,14 @@ function App() {
 
     if (checkingApiKey) {
         return (
-            <div style={{
-                ...styles,
-                justifyContent: "center",
-                alignItems: "center"
-            }}>
-                <h3>Loading StackAI...</h3>
+            <div
+                style={{
+                    ...styles,
+                    justifyContent: "center",
+                    alignItems: "center"
+                }}
+            >
+                <p>Loading...</p>
             </div>
         );
     }
@@ -238,50 +251,51 @@ function App() {
 
     if (!apiKeyExists) {
         return (
-            <div style={styles}>
+            <div
+                style={{
+                    ...styles,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    padding: "25px"
+                }}
+            >
+                <div className="api-key-card">
 
-                <h2>Configure Gemini</h2>
+                    <h2>Configure Gemini API</h2>
 
-                <p>
-                    Enter your Gemini API key to start chatting.
-                </p>
-
-                <input
-                    type="password"
-                    value={apiKey}
-                    onChange={(event) => setApiKey(event.target.value)}
-                    onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                            handleSaveApiKey();
-                        }
-                    }}
-                    placeholder="Enter Gemini API key"
-                    autoComplete="off"
-                    style={{
-                        padding: "12px",
-                        borderRadius: "8px",
-                        border: "1px solid #999",
-                        marginBottom: "12px"
-                    }}
-                />
-
-                <button
-                    onClick={handleSaveApiKey}
-                    disabled={savingApiKey}
-                    style={{
-                        padding: "12px",
-                        cursor: savingApiKey ? "not-allowed" : "pointer"
-                    }}
-                >
-                    {savingApiKey ? "Saving..." : "Save API Key"}
-                </button>
-
-                {error && (
-                    <p style={{ color: "#ef4444" }}>
-                        {error}
+                    <p>
+                        Enter your Gemini API key to start chatting.
                     </p>
-                )}
 
+                    <input
+                        type="password"
+                        value={apiKey}
+                        onChange={(event) => setApiKey(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                                handleSaveApiKey();
+                            }
+                        }}
+                        placeholder="Enter Gemini API key"
+                        autoComplete="off"
+                        className="api-key-input"
+                    />
+
+                    <button
+                        className="api-key-button"
+                        onClick={handleSaveApiKey}
+                        disabled={savingApiKey}
+                    >
+                        {savingApiKey ? "Saving..." : "Save API Key"}
+                    </button>
+
+                    {error && (
+                        <p className="error-message">
+                            {error}
+                        </p>
+                    )}
+
+                </div>
             </div>
         );
     }
@@ -291,95 +305,80 @@ function App() {
     // ------------------------------------
 
     return (
-        <div style={styles}>
+        <div
+            style={styles}
+            className={dark ? "app dark" : "app light"}
+        >
 
-            {/* HEADER */}
+            {/* FULL-SCREEN CHAT BODY */}
 
-            <header style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                borderBottom: `1px solid ${dark ? "#444" : "#ddd"}`,
-                paddingBottom: "12px"
-            }}>
+            <main className="chat-main">
 
-                <h2 style={{ margin: 0 }}>
-                    StackAI
-                </h2>
+                <div className="chat-container">
 
-                <button
-                    onClick={handleNewChat}
-                    disabled={loading}
-                >
-                    + New Chat
-                </button>
+                    {messages.length === 0 && (
+                        <div className="welcome-screen">
+                            <div className="welcome-icon">✦</div>
+                            <h1>How can I help you today?</h1>
+                            <p>Ask anything, explore ideas, or write code.</p>
+                        </div>
+                    )}
 
-            </header>
+                    {messages.map((message, index) => (
+                        <ChatMessage
+                            key={index}
+                            message={message}
+                            dark={dark}
+                        />
+                    ))}
 
-            {/* MESSAGES */}
+                    {loading && (
+                        <div className="thinking-indicator">
+                            Gemini is thinking...
+                        </div>
+                    )}
 
-            <main style={{
-                flex: 1,
-                overflowY: "auto",
-                paddingTop: "20px"
-            }}>
+                    <div ref={messagesEndRef} />
 
-                {messages.length === 0 && (
-                    <div style={{
-                        textAlign: "center",
-                        marginTop: "50px"
-                    }}>
-                        <h2>Hello! How can I help?</h2>
-                        <p>Powered by Gemini</p>
-                    </div>
-                )}
-
-                {messages.map((message, index) => (
-                    <ChatMessage
-                        key={index}
-                        message={message}
-                    />
-                ))}
-
-                {loading && (
-                    <p style={{
-                        color: dark ? "#aaa" : "#666"
-                    }}>
-                        Gemini is thinking...
-                    </p>
-                )}
-
-                <div ref={messagesEndRef} />
+                </div>
 
             </main>
 
-            {/* ERROR */}
+            {/* FLOATING BOTTOM INPUT */}
 
             {error && (
-                <p style={{ color: "#ef4444" }}>
+                <div className="chat-error">
                     {error}
-                </p>
+                    <button onClick={() => setError("")}>×</button>
+                </div>
             )}
 
-            {/* CHAT INPUT */}
+            <footer className="floating-composer">
 
-            <footer style={{
-                paddingTop: "15px",
-                borderTop: `1px solid ${dark ? "#444" : "#ddd"}`
-            }}>
+                <div className="composer">
 
-                <ChatInput
-                    value={input}
-                    onChange={setInput}
-                    onSend={handleSendMessage}
-                    loading={loading}
-                />
+                    <button
+                        className="new-chat-button"
+                        onClick={handleNewChat}
+                        disabled={loading}
+                    >
+                        <span className="new-chat-icon">+</span>
+                        <span>New Chat</span>
+                    </button>
 
-                <p style={{
-                    fontSize: "11px",
-                    color: dark ? "#aaa" : "#777",
-                    textAlign: "center"
-                }}>
+                    <div className="composer-input">
+                        <ChatInput
+                            value={input}
+                            onChange={setInput}
+                            onSend={handleSendMessage}
+                            loading={loading}
+                            dark={dark}
+                        />
+                    </div>
+
+                </div>
+
+                <p className="composer-disclaimer">
                     Gemini can make mistakes. Verify important information.
                 </p>
 
